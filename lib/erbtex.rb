@@ -25,5 +25,5 @@ require 'erbtex/file_names'
 # Here is an excerpt from the first page:
 #
 # [[file:examples/TrigTable-preview.png]]
-module Erbtex
+module ErbTeX
 end

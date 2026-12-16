@@ -12,3 +12,8 @@ auto
 *.etx
 /.yardoc/
 /doc/
+tmp/
+_region_.*
+# editor backup/lock files
+\#*\#
+.\#*

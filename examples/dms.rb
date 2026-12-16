@@ -12,22 +12,22 @@ class DMS
 
   DEFAULT_PRECISION = 4
 
-  class << self
-    # The number of decimal places shown for seconds and radians, for every
-    # angle that does not set its own precision.
-    attr_writer :precision
+  # Set the number of decimal places shown for seconds and radians, for every
+  # angle that does not set its own precision.
+  def self.precision=(digits)
+    @precision = Integer(digits)
+  end
 
-    def precision
-      @precision || DEFAULT_PRECISION
-    end
+  def self.precision
+    @precision || DEFAULT_PRECISION
+  end
 
-    def from_seconds(seconds)
-      new(0, 0, seconds)
-    end
+  def self.from_seconds(seconds)
+    new(0, 0, seconds)
+  end
 
-    def from_radians(rad)
-      from_seconds(rad * (180.0 / Math::PI) * 3600.0)
-    end
+  def self.from_radians(rad)
+    from_seconds(rad * (180.0 / Math::PI) * 3600.0)
   end
 
   attr_accessor :degrees, :minutes, :seconds
@@ -64,7 +64,7 @@ class DMS
   # If degrees are at well-known values, express as radians
   # symbolically, using TeX notation
   def to_radians_tex
-    return format('$%0.*f$', precision, to_radians) unless seconds.zero? && minutes.zero?
+    return format('$%0.*f$', precision, to_radians) if seconds.nonzero? || minutes.nonzero?
 
     # This gets deg to 0 <= x < 360, even for negative values of degrees
     case degrees % 360

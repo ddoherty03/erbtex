@@ -16,7 +16,7 @@ module ErbTeX
   # Return the name of the input file based on the name given in the command
   # line. Try to add the right extension for the input file if none is given.
   def self.expand_input_file(input_file)
-    return '' if input_file.blank?
+    return '' if input_file.nil? || input_file.strip.empty?
 
     fn = ErbTeX.parse_file_name(input_file)
     input_dir = fn[:dir]

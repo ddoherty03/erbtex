@@ -42,6 +42,10 @@ module ErbTeX
         .to eq('tmp/junk.tex')
     end
 
+    it 'returns an empty name for a nil, empty, or whitespace-only file name' do
+      expect([nil, '', '  '].map { |name| ErbTeX.expand_input_file(name) }).to eq(['', '', ''])
+    end
+
     it 'expands file name with funny extension and not existing' do
       expect(ErbTeX.expand_input_file('tmp/junk.arb'))
         .to eq('tmp/junk.arb')

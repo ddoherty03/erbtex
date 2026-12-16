@@ -8,6 +8,13 @@
   changes ~TEXINPUTS~. It is no longer changed for an input file in the
   current directory when ~TEXINPUTS~ is unset, and erbtex no longer
   modifies its own environment.
+- The gem now declares that it requires Ruby 3.2 or later.
+- erbtex no longer depends on or loads ~fat_core~, and so no longer loads
+  ActiveSupport. Templates that use their methods (for example
+  ~blank?~) must ~require 'fat_core'~ themselves.
+  On Ruby 3.4 and later, ActiveSupport also made ~bigdecimal~ available
+  under Bundler; when erbtex runs under a Gemfile, templates that
+  ~require 'bigdecimal'~ need it in that Gemfile.
 
 ** 0.5.0
 *** Added

@@ -14,46 +14,20 @@ PATH
   specs:
     erbtex (0.5.0)
       erubis
-      fat_core
 
 GEM
   remote: https://rubygems.org/
   specs:
-    activesupport (8.1.4)
-      base64
-      bigdecimal
-      concurrent-ruby (~> 1.0, >= 1.3.1)
-      connection_pool (>= 2.2.5)
-      drb
-      i18n (>= 1.6, < 2)
-      json
-      logger (>= 1.4.2)
-      minitest (>= 5.1)
-      securerandom (>= 0.3)
-      tzinfo (~> 2.0, >= 2.0.5)
-      uri (>= 0.13.1)
     ast (2.4.3)
-    base64 (0.3.0)
-    bigdecimal (4.1.3)
-    byebug (11.1.3)
-    coderay (1.1.3)
-    concurrent-ruby (1.3.8)
-    connection_pool (3.0.2)
-    damerau-levenshtein (1.3.3)
+    bigdecimal (4.1.4)
     debug (1.9.2)
       irb (~> 1.10)
       reline (>= 0.3.8)
     diff-lcs (1.4.4)
-    drb (2.2.3)
     erubis (2.7.0)
-    fat_core (5.4.0)
-      activesupport
-      damerau-levenshtein
     gem_docs (0.4.1)
       rake
       yard (>= 0.9.28)
-    i18n (1.15.2)
-      concurrent-ruby (~> 1.0)
     io-console (0.7.2)
     irb (1.14.0)
       rdoc (>= 4.0.0)
@@ -61,23 +35,11 @@ GEM
     json (3.1.0)
     language_server-protocol (3.17.0.6)
     lint_roller (1.1.0)
-    logger (1.7.0)
-    method_source (1.0.0)
-    minitest (5.14.3)
     parallel (2.3.0)
     parser (3.3.12.0)
       ast (~> 2.4.1)
       racc
     prism (1.9.0)
-    pry (0.13.1)
-      coderay (~> 1.1)
-      method_source (~> 1.0)
-    pry-byebug (3.9.0)
-      byebug (~> 11.0)
-      pry (~> 0.13.0)
-    pry-doc (1.1.0)
-      pry (~> 0.11)
-      yard (~> 0.9.11)
     psych (5.1.2)
       stringio
     racc (1.8.1)
@@ -129,28 +91,20 @@ GEM
     rubocop-shopify (2.18.0)
       rubocop (~> 1.62)
     ruby-progressbar (1.13.0)
-    securerandom (0.4.1)
     stringio (3.1.1)
-    tzinfo (2.0.6)
-      concurrent-ruby (~> 1.0)
     unicode-display_width (3.3.0)
       unicode-emoji (~> 4.3)
     unicode-emoji (4.3.0)
-    uri (1.1.2)
     yard (0.9.45)
 
 PLATFORMS
   ruby
 
 DEPENDENCIES
-  bundler
+  bigdecimal
   debug
   erbtex!
   gem_docs (~> 0.4.1)
-  minitest
-  pry
-  pry-byebug
-  pry-doc
   rake (~> 13.0)
   rspec (~> 3.0)
   rubocop-ddoherty!

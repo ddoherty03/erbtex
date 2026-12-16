@@ -20,13 +20,7 @@ Gem::Specification.new do |gem|
   gem.executables   = %x(git ls-files -- bin/*).split("\n").map { |f| File.basename(f) }
   gem.require_paths = ['lib']
 
+  gem.required_ruby_version = '>= 3.2'
+
   gem.add_dependency 'erubis'
-  gem.add_dependency 'fat_core'
-  gem.add_development_dependency 'bundler'
-  gem.add_development_dependency 'minitest'
-  gem.add_development_dependency 'pry'
-  gem.add_development_dependency 'pry-byebug'
-  gem.add_development_dependency 'pry-doc'
-  gem.add_development_dependency 'rake'
-  gem.add_development_dependency 'rspec'
 end

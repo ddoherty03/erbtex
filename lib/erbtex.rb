@@ -2,7 +2,6 @@
 
 require 'shellwords'
 require 'erubis'
-require 'fat_core'
 
 require 'erbtex/version'
 require 'erbtex/command_line'

@@ -4,6 +4,7 @@ source 'https://rubygems.org'
 
 gemspec
 
+gem 'bigdecimal' # used by the TrigTable examples
 gem 'debug'
 gem 'gem_docs', '~> 0.4.1', require: false
 # gem "gem_docs", path: "../gem_docs"

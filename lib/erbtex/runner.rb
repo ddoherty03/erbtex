@@ -34,13 +34,7 @@ module ErbTeX
   def self.report_version
     puts "erbtex version: #{ErbTeX::VERSION}"
     puts "Ruby version: #{RUBY_VERSION}"
-    begin
-      erubis_version = %x(erubis -v)
-    rescue Errno::ENOENT
-      warn 'Warning: erubis does not appear to be installed!'
-      return 1
-    end
-    puts "erubis version: #{erubis_version}"
+    puts "erubis version: #{Erubis::VERSION}"
     0
   end
 

@@ -391,7 +391,24 @@ describe ErbTeX do
     stdout, stderr, status = run_erbtex('--version')
 
     expect(status.exitstatus).to eq(0), stderr
-    expect(stdout).to include("erbtex version: #{ErbTeX::VERSION}", 'Ruby version:', 'erubis version:')
+    expect(stdout).to eq(<<~VERSIONS)
+      erbtex version: #{ErbTeX::VERSION}
+      Ruby version: #{RUBY_VERSION}
+      erubis version: #{Erubis::VERSION}
+    VERSIONS
     expect(stderr).to eq('')
+  end
+
+  it 'prints version information without an erubis executable on the PATH' do
+    # Under Bundler the gemspec runs git, so the PATH holds only git.
+    path_dirs = ENV.fetch('PATH').split(File::PATH_SEPARATOR)
+    git = path_dirs.map { |dir| File.join(dir, 'git') }.find { |path| File.executable?(path) }
+    Dir.mktmpdir('erbtex-path') do |bin|
+      File.symlink(git, File.join(bin, 'git'))
+      stdout, stderr, status = run_erbtex('--version', env: { 'PATH' => bin })
+
+      expect(status.exitstatus).to eq(0), stderr
+      expect(stdout).to include("erubis version: #{Erubis::VERSION}\n")
+    end
   end
 end

@@ -15,8 +15,11 @@ Gem::Specification.new do |gem|
                      process ruby fragments between {: and :} markers,
                      greatly expanding the ability to generate
                      automated TeX and LaTeX documents.'
-  gem.files = %x(git ls-files).split("\n")
-  gem.files.delete_if { |f| f =~ /\.(log|etc|aux|etx|pdf|gem|tmp)$/ }
+  # Ship the library, executable, examples, and user documentation, but not
+  # development files.  The example PDFs are left out for size; erbtex
+  # rebuilds them from the example sources.
+  gem.files = %x(git ls-files -z -- lib bin examples README.md CHANGELOG.md LICENCE)
+                .split("\0").grep_v(/\.pdf\z/)
   gem.executables   = %x(git ls-files -- bin/*).split("\n").map { |f| File.basename(f) }
   gem.require_paths = ['lib']
 

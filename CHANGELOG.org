@@ -1,4 +1,11 @@
 * Changelog
+** Unreleased
+*** Changed
+- The gem contains only the library, the ~erbtex~ executable, the example
+  sources and preview images, ~README.md~, ~CHANGELOG.md~, and ~LICENCE~,
+  leaving out development files such as ~Gemfile.lock~, ~.bundle/config~,
+  and the CI workflow.
+
 ** 0.6.0
 *** Changed
 - The library no longer runs ~bundler/setup~ when loaded. Running erbtex

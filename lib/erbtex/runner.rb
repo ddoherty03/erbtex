@@ -70,8 +70,7 @@ module ErbTeX
       Ruby code goes between '{:' and ':}', or '{:=' and ':}' to insert its
       value.  To use other delimiters, set ERBTEX_PATTERN to the opening and
       closing delimiters separated by a space, as in ERBTEX_PATTERN='<% %>'.
-      They are used in a regular expression, so escape any regular expression
-      characters, as in ERBTEX_PATTERN='\(\( \)\)'.
+      Each delimiter is taken literally and cannot contain spaces.
     HELP
   end
 
@@ -129,6 +128,7 @@ module ErbTeX
   # the input file can be found if they are in the in_dir.  Return the name of
   # the output file.
   def self.erb_to_tex(in_file, in_dir = nil, no_clobber: false)
+    pattern = template_pattern
     out_file = ErbTeX.out_file_name(in_file)
     check_output_file(out_file, no_clobber: no_clobber)
 
@@ -144,9 +144,7 @@ module ErbTeX
     in_contents = File.read(in_file)
     # TODO: recurse through any \input or \include commands
 
-    pat = ENV['ERBTEX_PATTERN'] || '{: :}'
-
-    rendered = ::Erubis::Eruby.new(in_contents, pattern: pat, filename: in_file).result
+    rendered = Eruby.new(in_contents, pattern: pattern, filename: in_file).result
     warn "  Erubis writing to #{out_file}..."
     # Keep the temporary file beside its destination so rename is atomic.
     Tempfile.create([".#{File.basename(out_file)}-", '.tmp'], File.dirname(out_file)) do |f|

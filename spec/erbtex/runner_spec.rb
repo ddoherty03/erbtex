@@ -184,6 +184,73 @@ describe ErbTeX do
     end
   end
 
+  describe 'template delimiters' do
+    before do
+      allow(described_class).to receive(:warn)
+    end
+
+    around do |example|
+      saved = ENV.fetch('ERBTEX_PATTERN', nil)
+      Dir.mktmpdir('erbtex-pattern') do |directory|
+        Dir.chdir(directory) { example.run }
+      end
+    ensure
+      ENV['ERBTEX_PATTERN'] = saved
+    end
+
+    def render(template)
+      File.write('file.tex.erb', template)
+      described_class.erb_to_tex('file.tex.erb')
+      File.read('file.tex').delete_prefix("#{described_class::GENERATED_MARKER}\n")
+    end
+
+    it 'uses {: and :} by default and when ERBTEX_PATTERN is empty' do
+      ENV.delete('ERBTEX_PATTERN')
+      expect(render('a {:= 1 + 1 :} b')).to eq('a 2 b')
+      ENV['ERBTEX_PATTERN'] = ' '
+      expect(render('a {:= 1 + 1 :} b')).to eq('a 2 b')
+    end
+
+    {
+      '<% %>' => 'a <%= 1 + 1 %> b',
+      '[[ ]]' => 'a [[= 1 + 1 ]] b',
+      '.. ..' => 'x.y a ..= 1 + 1 .. b',
+      '(( ))' => 'a ((= 1 + 1 )) b',
+      '\\( \\)' => 'a \\(= 1 + 1 \\) b'
+    }.each do |pattern, template|
+      it "treats the delimiters in #{pattern.inspect} literally" do
+        ENV['ERBTEX_PATTERN'] = pattern
+        expect(render(template)).to eq(template.sub(/\S+= 1 \+ 1 \S+/, '2'))
+      end
+    end
+
+    it 'writes the unescaped delimiters for the literal form' do
+      ENV['ERBTEX_PATTERN'] = '[[ ]]'
+      expect(render('a [[% x ]] b')).to eq('a [[ x ]] b')
+      ENV.delete('ERBTEX_PATTERN')
+      expect(render('a {:% x :} b')).to eq('a {: x :} b')
+    end
+
+    ['{{', '{{ }} ]]'].each do |pattern|
+      it "rejects #{pattern.inspect} before executing the template" do
+        ENV['ERBTEX_PATTERN'] = pattern
+        File.write('file.tex.erb', '{: File.write("executed", "yes") :}')
+
+        expect { described_class.erb_to_tex('file.tex.erb') }
+          .to raise_error(ArgumentError, /ERBTEX_PATTERN must be an opening and a closing delimiter/)
+        expect(Dir.children('.')).to contain_exactly('file.tex.erb')
+      end
+    end
+
+    it 'reports an invalid ERBTEX_PATTERN as a CLI error' do
+      File.write('file.tex.erb', 'text')
+      _, stderr, status = run_erbtex('--preprocess-only', 'file.tex.erb', env: { 'ERBTEX_PATTERN' => '{{' })
+
+      expect(status.exitstatus).to eq(1)
+      expect(stderr).to include('Error: ERBTEX_PATTERN must be', '"{{"')
+    end
+  end
+
   describe 'TeX invocation' do
     around do |example|
       Dir.mktmpdir('erbtex-invocation') do |directory|

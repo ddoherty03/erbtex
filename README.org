@@ -83,8 +83,8 @@ capabilities of a normal TeX or LaTeX.
 
 To use other delimiters, set the ~ERBTEX_PATTERN~ environment variable to the
 opening and closing delimiters separated by a space, for example
-~ERBTEX_PATTERN='<% %>'~. Erubis uses them in a regular expression, so escape
-any regular-expression characters, as in ~ERBTEX_PATTERN='\(\( \)\)'~.
+~ERBTEX_PATTERN='<% %>'~ or ~ERBTEX_PATTERN='[[ ]]'~. Each delimiter is taken
+literally and cannot contain spaces.
 
 To generate the preprocessed file without invoking TeX, use
 ~erbtex --preprocess-only roots.tex~. This writes ~roots.etx~ and exits;

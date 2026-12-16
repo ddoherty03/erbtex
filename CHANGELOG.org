@@ -9,6 +9,13 @@
   current directory when ~TEXINPUTS~ is unset, and erbtex no longer
   modifies its own environment.
 - The gem now declares that it requires Ruby 3.3 or later.
+- ~ERBTEX_PATTERN~ delimiters are taken literally. Erubis had used them
+  unescaped in a regular expression, so delimiters such as ~[[ ]]~ or
+  ~(( ))~ failed and ~.. ..~ silently produced wrong output. A pattern
+  already escaped as a regular expression, such as ~\(\( \)\)~, must
+  now be written plainly, as ~(( ))~. A value that is not exactly two
+  delimiters separated by a space is an error, and an empty value means
+  the default ~{: :}~.
 - erbtex no longer depends on or loads ~fat_core~, and so no longer loads
   ActiveSupport. Templates that use their methods (for example
   ~blank?~) must ~require 'fat_core'~ themselves.
@@ -39,7 +46,7 @@
   that TeX options taking a separate value belong before the file name.
   The README lists all of erbtex's options.
 - ~--help~ and the README document ~ERBTEX_PATTERN~ for choosing other
-  delimiters.
+  delimiters, which was previously undocumented.
 
 ** 0.5.0
 *** Added

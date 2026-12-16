@@ -5,6 +5,7 @@ require 'erubis'
 
 require 'erbtex/version'
 require 'erbtex/command_line'
+require 'erbtex/eruby'
 require 'erbtex/runner'
 require 'erbtex/file_names'
 

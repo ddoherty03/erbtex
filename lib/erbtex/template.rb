@@ -27,8 +27,8 @@ module ErbTeX
 
   # Run the Ruby code in the template text and return the resulting TeX.
   # Errors and backtraces from the template name +filename+ and its line
-  # numbers.  The literal form, as in '{:% x :}', produces the unescaped
-  # delimiters, as in '{: x :}'.
+  # numbers.  The literal form, as in `{:% x :}`, produces the unescaped
+  # delimiters, as in `{: x :}`.
   def self.render_template(text, delimiters, filename)
     open, close = delimiters
     src = Erubi::Engine.new(

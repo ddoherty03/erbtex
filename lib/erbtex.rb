@@ -13,7 +13,7 @@ require 'erbtex/file_names'
 #
 # * Introduction
 # ~erbtex~ is a ruby gem that provides the ~erbtex~ command line program that
-# pre-processes TeX and LaTeX source files with ruby's [[http://www.kuwata-lab.com/erubis][erubis]] and then passes
+# pre-processes TeX and LaTeX source files with ruby's [[https://github.com/jeremyevans/erubi][erubi]] and then passes
 # the resulting file along to a real TeX program for compilation.  This
 # allows your TeX or LaTeX documents to do arbitrary calculations using
 # Ruby code when doing so in LaTeX would be infeasible.

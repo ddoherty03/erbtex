@@ -5,11 +5,17 @@
 #+PROPERTY: header-args:sh :exports code :eval no
 #+PROPERTY: header-args:bash :exports code :eval no
 #+PROPERTY: header-args:latex :exports code :eval no
+#+OPTIONS: toc:nil
+
+#+BEGIN_EXPORT markdown
+[![CI](https://github.com/ddoherty03/erbtex/actions/workflows/main.yml/badge.svg?branch=master)](https://github.com/ddoherty03/erbtex/actions/workflows/main.yml)
+#+END_EXPORT
 
 # gem_docs:version begin
 Version: 0.6.0
 # gem_docs:version end
 
+#+TOC: headlines
 
 * Introduction
 ~erbtex~ is a ruby gem that provides the ~erbtex~ command line program that

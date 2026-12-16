@@ -2,16 +2,38 @@
 #
 # frozen_string_literal: true
 
-require_relative "int_ext"
-
-# A class for maipulating angles expressed as degreed, minutes,
-# and seconds.
+# A class for manipulating angles expressed as degrees, minutes, and seconds.
+#
+# Angles are normalized so that minutes and seconds are always in 0...60;
+# only degrees can be negative, so -9.5 degrees is stored as -10 degrees,
+# 30 minutes.  Arithmetic is done on the total number of arc-seconds.
 class DMS
   include Comparable
 
-  attr_accessor :degrees, :minutes, :seconds, :precision
+  DEFAULT_PRECISION = 4
 
-  def initialize(deg, min = 0, sec = 0.0, precision: 4)
+  class << self
+    # The number of decimal places shown for seconds and radians, for every
+    # angle that does not set its own precision.
+    attr_writer :precision
+
+    def precision
+      @precision || DEFAULT_PRECISION
+    end
+
+    def from_seconds(seconds)
+      new(0, 0, seconds)
+    end
+
+    def from_radians(rad)
+      from_seconds(rad * (180.0 / Math::PI) * 3600.0)
+    end
+  end
+
+  attr_accessor :degrees, :minutes, :seconds
+  attr_writer :precision
+
+  def initialize(deg, min = 0, sec = 0.0, precision: nil)
     @degrees = deg.to_i
     @minutes = min.to_i
     @seconds = sec.to_f
@@ -19,19 +41,12 @@ class DMS
     normalize
   end
 
-  def self.from_radians(rad)
-    if rad.negative?
-      rad = -rad
-      -1
-    else
-      1
-    end
-    deg = rad * (360.0 / (2.0 * Math::PI))
-    degrees = deg.floor
-    min = (deg - degrees) * 60.0
-    minutes = min.floor
-    seconds = min - minutes
-    DMS.new(degrees, minutes, seconds)
+  def precision
+    @precision || DMS.precision
+  end
+
+  def total_seconds
+    (degrees * 3600) + (minutes * 60) + seconds
   end
 
   def to_s
@@ -39,50 +54,33 @@ class DMS
   end
 
   def to_f
-    degrees.to_f + (minutes / 60.0) + (seconds / 3600.0)
+    total_seconds / 3600.0
   end
 
   def to_radians
-    to_f * ((2.0 * Math::PI) / 360.0)
+    to_f * (Math::PI / 180.0)
   end
 
-  # If degrees are at well-known values, eppress as radians
+  # If degrees are at well-known values, express as radians
   # symbolically, using TeX notation
   def to_radians_tex
-    return format('$%0.*f$', precision, to_radians) unless (@seconds == 0.0) && @minutes.zero?
+    return format('$%0.*f$', precision, to_radians) unless seconds.zero? && minutes.zero?
 
-    # This gets deg to 0 <= x <= 360, even for negative
-    # values of @degrees
-    deg = degrees.divmod(360)[1]
-    case deg
-    when 0
-      '$0$'
-    when 30
-      '$\\pi/6$'
-    when 60
-      '$\\pi/3$'
-    when 90
-      '$\\pi/2$'
-    when 120
-      '$2\\pi/2$'
-    when 150
-      '$5\\pi/6$'
-    when 180
-      '$\\pi$'
-    when 210
-      '$7\\pi/6$'
-    when 240
-      '$4\\pi/3$'
-    when 270
-      '$3\\pi/2$'
-    when 300
-      '5\\pi/3$'
-    when 330
-      '11\\pi/6$'
-    when 360
-      '$2\\pi$'
-    else
-      format('$%0.*f$', precision, to_radians)
+    # This gets deg to 0 <= x < 360, even for negative values of degrees
+    case degrees % 360
+    when 0 then '$0$'
+    when 30 then '$\\pi/6$'
+    when 60 then '$\\pi/3$'
+    when 90 then '$\\pi/2$'
+    when 120 then '$2\\pi/3$'
+    when 150 then '$5\\pi/6$'
+    when 180 then '$\\pi$'
+    when 210 then '$7\\pi/6$'
+    when 240 then '$4\\pi/3$'
+    when 270 then '$3\\pi/2$'
+    when 300 then '$5\\pi/3$'
+    when 330 then '$11\\pi/6$'
+    else format('$%0.*f$', precision, to_radians)
     end
   end
 
@@ -91,35 +89,38 @@ class DMS
   end
 
   def -@
-    DMS.new(-degrees, minutes, seconds)
+    DMS.from_seconds(-total_seconds)
   end
 
   def +@
-    DMS.new(degrees, minutes, seconds)
+    self
   end
 
   def <=>(other)
-    to_radians <=> other.to_radians
+    return unless other.is_a?(DMS)
+
+    total_seconds <=> other.total_seconds
   end
 
   def +(other)
-    seconds += other.seconds
-    minutes += other.minutes
-    degrees += other.degrees
-    DMS.new(degrees, minutes, seconds)
+    DMS.from_seconds(total_seconds + other.total_seconds)
   end
 
   def -(other)
-    diff = (self + -other)
-    DMS.new(diff.degrees, diff.minutes, diff.seconds)
+    DMS.from_seconds(total_seconds - other.total_seconds)
   end
 
   def *(other)
-    DMS.new(other * degrees, other * minutes, other * seconds)
+    DMS.from_seconds(total_seconds * other)
   end
 
   def /(other)
-    DMS.new(@degrees / other, @minutes / other, @seconds / other)
+    DMS.from_seconds(total_seconds / other.to_f)
+  end
+
+  # Let a number on the left of * multiply an angle, as in 3 * angle.
+  def coerce(other)
+    [self, other]
   end
 
   def sin
@@ -135,27 +136,25 @@ class DMS
   end
 
   def sec
-    (1.0 / Math.cos(to_radians))
+    1.0 / Math.cos(to_radians)
   end
 
   def csc
-    (1.0 / Math.sin(to_radians))
+    1.0 / Math.sin(to_radians)
   end
 
   def cotan
-    (1.0 / Math.tan(to_radians))
+    1.0 / Math.tan(to_radians)
   end
 
-  # Ensure that seconds and minutes are 0 <= x  < 60.
-  # After normalization, only degrees can be negative,
-  # which will represent a negative quantity
+  private
+
+  # Ensure that seconds and minutes are 0 <= x < 60.  After normalization,
+  # only degrees can be negative, which will represent a negative quantity.
   def normalize
-    q, r = seconds.divmod(60.0)
-    self.seconds = r
-    self.minutes += q
-    q, r = minutes.divmod(60)
-    self.minutes = r
-    self.degrees += q
+    q, @seconds = seconds.divmod(60.0)
+    q, @minutes = (minutes + q.to_i).divmod(60)
+    @degrees += q
   end
 end
 

@@ -12,8 +12,9 @@ require 'erbtex'
 #
 # See http://rubydoc.info/gems/rspec-core/RSpec/Core/Configuration
 RSpec.configure do |config|
-  config.run_all_when_everything_filtered = true
-  config.filter_run :focus
+  # Run only examples marked focus: true, if there are any.  CI always runs
+  # every example, so a focus left in by mistake cannot hide failures there.
+  config.filter_run_when_matching :focus unless ENV['CI']
 
   config.raise_errors_for_deprecations!
 

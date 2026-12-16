@@ -274,6 +274,18 @@ describe ErbTeX do
       expect(File.exist?('calls.jsonl')).to be(false)
     end
 
+    it 'keeps dots in the base name when naming the output' do
+      File.rename('file.tex.erb', 'report.2024.tex.erb')
+      File.write('chapter-1.2.tex', 'chapter')
+      _, erb_err, erb_status = invoke_tex('--preprocess-only', 'report.2024.tex.erb')
+      _, tex_err, tex_status = invoke_tex('--preprocess-only', 'chapter-1.2.tex')
+
+      expect([erb_status.exitstatus, tex_status.exitstatus]).to eq([0, 0]), erb_err + tex_err
+      expect(File.read('report.2024.tex')).to eq("#{described_class::GENERATED_MARKER}\nanswer: 42")
+      expect(File.read('chapter-1.2.etx')).to eq("#{described_class::GENERATED_MARKER}\nchapter")
+      expect(File.exist?('report.tex') || File.exist?('chapter-1.etx')).to be(false)
+    end
+
     it 'writes an etx file for tex input in preprocess-only mode' do
       File.rename('file.tex.erb', 'file.tex')
       _, stderr, status = invoke_tex('--preprocess-only', '--invoke=faketex', 'file.tex')

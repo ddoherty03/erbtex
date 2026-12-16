@@ -2,15 +2,23 @@
 
 # Name space module for ErbTeX.
 module ErbTeX
+  # Extensions erbtex recognizes on its input files, longest first.
+  INPUT_EXTENSIONS = %w[.tex.erb .tex .erb].freeze
+
   # Given an arbitrary file name, parse it into its components in one go.  It
   # separates three parts of a filename: (1) the directory, if any, (2) the
   # base name (including such things as .configrc) which is considered a base
-  # name rather than an extension, and (3) any extension, including a compound
-  # extension such as .tex.erb
+  # name rather than an extension, and (3) any extension.  The extension is
+  # one of INPUT_EXTENSIONS, including the compound .tex.erb, if the name ends
+  # with one; otherwise it is the last dot-suffix, so that a base name can
+  # itself contain dots, as in report.2024.tex.erb.
   def self.parse_file_name(path)
-    fn_re = %r{\A(?<dir>([^/]*/)*)  (?<base>.?[^/.]*)  (?<ext>\.[\w.]+)?}x
-    md = fn_re.match(path)
-    { dir: md[:dir], base: md[:base], ext: md[:ext] }
+    dir = path[%r{\A.*/}] || ''
+    name = path.delete_prefix(dir)
+    ext = INPUT_EXTENSIONS.find { |e| name.end_with?(e) && name.length > e.length }
+    ext ||= File.extname(name)
+    ext = nil if ext.empty?
+    { dir: dir, base: name.delete_suffix(ext.to_s), ext: ext }
   end
 
   # Return the name of the input file based on the name given in the command

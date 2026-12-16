@@ -17,6 +17,9 @@
   ~require 'bigdecimal'~ need it in that Gemfile.
 
 *** Fixed
+- Output file names keep dots in the input's base name:
+  ~report.2024.tex.erb~ now produces ~report.2024.tex~ instead of
+  ~report.tex~, and ~chapter-1.2.tex~ produces ~chapter-1.2.etx~.
 - The ~TrigTable2~ example builds again. Its ~DMS~ helper class has a
   class-level ~DMS.precision=~ setting, correct angle arithmetic, and no
   longer patches ~Integer~, which had broken ~Integer#times~.

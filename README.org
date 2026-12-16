@@ -7,7 +7,7 @@
 #+PROPERTY: header-args:latex :exports code :eval no
 
 # gem_docs:version begin
-Version: 0.5.0
+Version: 0.6.0
 # gem_docs:version end
 
 

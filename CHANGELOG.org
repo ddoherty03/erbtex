@@ -1,5 +1,5 @@
 * Changelog
-** Unreleased
+** 0.6.0
 *** Changed
 - The library no longer runs ~bundler/setup~ when loaded. Running erbtex
   inside another project's directory no longer picks up that project's

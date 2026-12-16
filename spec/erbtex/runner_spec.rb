@@ -33,6 +33,55 @@ describe ErbTeX do
     end
   end
 
+  describe '.tex_env' do
+    around do |example|
+      saved = ENV.fetch('TEXINPUTS', nil)
+      Dir.mktmpdir('erbtex-env') do |directory|
+        Dir.chdir(directory) { example.run }
+      end
+    ensure
+      ENV['TEXINPUTS'] = saved
+    end
+
+    it 'adds nothing without an input directory' do
+      expect(described_class.tex_env(nil)).to eq({})
+    end
+
+    it 'adds nothing for the current directory when TEXINPUTS is unset' do
+      ENV.delete('TEXINPUTS')
+
+      expect(described_class.tex_env('')).to eq({})
+      expect(described_class.tex_env('./')).to eq({})
+    end
+
+    it 'puts another directory after the current one and keeps the default path' do
+      ENV.delete('TEXINPUTS')
+
+      expect(described_class.tex_env('sub/'))
+        .to eq('TEXINPUTS' => ".:#{File.join(Dir.pwd, 'sub')}:")
+    end
+
+    it 'keeps existing TEXINPUTS entries after the input directory' do
+      ENV['TEXINPUTS'] = '/styles:'
+
+      expect(described_class.tex_env('sub/'))
+        .to eq('TEXINPUTS' => ".:#{File.join(Dir.pwd, 'sub')}:/styles:")
+    end
+
+    it 'adds nothing when TEXINPUTS already names the directory' do
+      ENV['TEXINPUTS'] = "/styles:#{File.join(Dir.pwd, 'sub')}:"
+
+      expect(described_class.tex_env('sub/')).to eq({})
+    end
+
+    it 'does not modify the process environment' do
+      ENV.delete('TEXINPUTS')
+      described_class.tex_env('sub/')
+
+      expect(ENV.key?('TEXINPUTS')).to be(false)
+    end
+  end
+
   describe '.erb_to_tex' do
     before do
       allow(described_class).to receive(:warn)
@@ -267,6 +316,27 @@ describe ErbTeX do
 
       expect(status.exitstatus).to eq(0), stderr
       expect(File.readlines('calls.jsonl').size).to eq(1)
+    end
+
+    it 'gives TeX the input directory in TEXINPUTS and reports it only when set' do
+      File.write('envtex', <<~RUBY)
+        #!#{RbConfig.ruby}
+        File.open('texinputs.txt', 'a') { |file| file.puts(ENV.fetch('TEXINPUTS', '<unset>')) }
+      RUBY
+      File.chmod(0o755, 'envtex')
+      Dir.mkdir('sub')
+      File.write('sub/doc.tex.erb', 'remote')
+      env = { 'PATH' => "#{Dir.pwd}:#{ENV.fetch('PATH')}" }
+      env['TEXINPUTS'] = nil
+
+      _, local_err, = run_erbtex('--invoke=envtex', 'file.tex.erb', env: env)
+      _, remote_err, = run_erbtex('--invoke=envtex', 'sub/doc.tex.erb', env: env)
+
+      sub = File.join(Dir.pwd, 'sub')
+      expect(File.readlines('texinputs.txt', chomp: true))
+        .to eq(['<unset>', '<unset>', ".:#{sub}:", ".:#{sub}:"])
+      expect(local_err).not_to include('TEXINPUTS')
+      expect(remote_err.scan('TEXINPUTS set to:').size).to eq(1)
     end
 
     it 'passes TeX commands without requiring an input file' do

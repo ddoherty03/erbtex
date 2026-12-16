@@ -4,10 +4,13 @@
 - The library no longer runs ~bundler/setup~ when loaded. Running erbtex
   inside another project's directory no longer picks up that project's
   Gemfile.
+- The ~TEXINPUTS set to:~ message is printed once, and only when erbtex
+  changes ~TEXINPUTS~. It is no longer changed for an input file in the
+  current directory when ~TEXINPUTS~ is unset, and erbtex no longer
+  modifies its own environment.
 
 ** 0.5.0
 *** Added
-
 - ~--preprocess-only~ generates the preprocessed file without invoking TeX.
 - ~--no-clobber~ refuses to overwrite any existing preprocessed output file.
 - Generated output starts with an identifying TeX comment.

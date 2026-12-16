@@ -73,37 +73,50 @@ module ErbTeX
   # Run the TeX program on the erubis-processed output file, which is the
   # input file to the TeX program.  Return the exit status.
   def self.run_tex(cmd, in_dir = nil)
-    # If the input file is located in another directory (in_dir), add that
-    # directory to TEXINPUTS if its not already there so that the input file
-    # can \include or \input files using relative file names.  Place it after
-    # the current directory '.' so that an plain file name is still
-    # interpreted relative to the current working directory.
-    new_env = {}
-    if in_dir
-      in_dir = File.absolute_path(File.expand_path(in_dir))
-      ENV['TEXINPUTS'] ||= ''
-      unless ENV['TEXINPUTS'].split(File::PATH_SEPARATOR)
-               .reject { |p| p.strip.empty? }
-               .any? { |p| in_dir == File.absolute_path(File.expand_path(p)) }
-        new_env['TEXINPUTS'] = ".:#{in_dir}:#{ENV['TEXINPUTS']}"
-      end
+    env = tex_env(in_dir)
+    warn "TEXINPUTS set to: #{env['TEXINPUTS']}" if env.key?('TEXINPUTS')
+    # latexmk does its own reruns; other TeX programs get a second pass so
+    # that cross-references resolve.
+    passes = File.basename(cmd.first) == 'latexmk' ? 1 : 2
+    passes.times do
+      status = run_tex_pass(cmd, env)
+      return status if status.nonzero?
     end
-    # Call cmd with the environment augmented by possibly expanded TEXINPUTS
-    # environment variable.
-    warn "TEXINPUTS set to: #{new_env['TEXINPUTS']}"
-    unless system(new_env, [cmd.first, cmd.first], *cmd.drop(1))
-      warn "Call to '#{cmd.shelljoin}' failed."
-      return $CHILD_STATUS.exitstatus || 128 + $CHILD_STATUS.termsig
-    end
-    # Run a second time unless its latexmk
-    unless File.basename(cmd.first) == 'latexmk'
-      warn "TEXINPUTS set to: #{new_env['TEXINPUTS']}"
-      unless system(new_env, [cmd.first, cmd.first], *cmd.drop(1))
-        warn "Call to '#{cmd.shelljoin}' failed."
-        return $CHILD_STATUS.exitstatus || 128 + $CHILD_STATUS.termsig
-      end
-    end
-    $CHILD_STATUS.exitstatus
+    0
+  end
+
+  # Return the environment additions for running TeX on a file from in_dir.
+  #
+  # If the input file is located in another directory (in_dir), add that
+  # directory to TEXINPUTS if it's not already there so that the input file
+  # can \include or \input files using relative file names.  Place it after
+  # the current directory '.' so that a plain file name is still interpreted
+  # relative to the current working directory.  The trailing separator keeps
+  # TeX's default search path.  The current process's ENV is not modified.
+  def self.tex_env(in_dir)
+    return {} unless in_dir
+
+    in_dir = File.expand_path(in_dir)
+    texinputs = ENV.fetch('TEXINPUTS', '')
+    # TeX's default search path already includes the current directory.
+    return {} if texinputs.empty? && in_dir == Dir.pwd
+
+    already_present =
+      texinputs.split(File::PATH_SEPARATOR)
+        .reject { |p| p.strip.empty? }
+        .any? { |p| File.expand_path(p) == in_dir }
+    return {} if already_present
+
+    { 'TEXINPUTS' => ['.', in_dir, texinputs].join(File::PATH_SEPARATOR) }
+  end
+
+  # Run one pass of the TeX command with env added to the environment.
+  # Return its exit status, or 128 plus the signal number if it was killed.
+  def self.run_tex_pass(cmd, env)
+    return 0 if system(env, [cmd.first, cmd.first], *cmd.drop(1))
+
+    warn "Call to '#{cmd.shelljoin}' failed."
+    $CHILD_STATUS.exitstatus || (128 + $CHILD_STATUS.termsig)
   end
 
   # Pre-process the input file with erubis, adding the in_dir to the front of

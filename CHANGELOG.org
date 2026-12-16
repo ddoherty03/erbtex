@@ -9,6 +9,12 @@
   current directory when ~TEXINPUTS~ is unset, and erbtex no longer
   modifies its own environment.
 - The gem now declares that it requires Ruby 3.3 or later.
+- erbtex uses [[https://github.com/jeremyevans/erubi][erubi]] in place of erubis, which has not been
+  maintained since 2011. Templates produce the same output. Templates run
+  in an object of their own and no longer see erubis's internal
+  variables. Erubis's ~{:=== ... :}~ form, which printed a value to
+  standard error, is no longer available; use ~{: warn ... :}~ instead.
+  ~--version~ reports the erubi version.
 - ~ERBTEX_PATTERN~ delimiters are taken literally. Erubis had used them
   unescaped in a regular expression, so delimiters such as ~[[ ]]~ or
   ~(( ))~ failed and ~.. ..~ silently produced wrong output. A pattern

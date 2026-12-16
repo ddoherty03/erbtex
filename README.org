@@ -13,7 +13,7 @@ Version: 0.5.0
 
 * Introduction
 ~erbtex~ is a ruby gem that provides the ~erbtex~ command line program that
-pre-processes TeX and LaTeX source files with ruby's [[http://www.kuwata-lab.com/erubis][erubis]] and then passes
+pre-processes TeX and LaTeX source files with ruby's [[https://github.com/jeremyevans/erubi][erubi]] and then passes
 the resulting file along to a real TeX program for compilation.  This
 allows your TeX or LaTeX documents to do arbitrary calculations using
 Ruby code when doing so in LaTeX would be infeasible.
@@ -43,10 +43,10 @@ After the gem is installed, ~erbtex~ is placed in your PATH. Run it as
 ~erbtex~ recognizes these options of its own:
 
 - ~--invoke=<tex_program>~ :: the TeX program that processes the file after
-  erubis has pre-processed it. By default, ~erbtex~ uses ~pdflatex~.
+  erubi has pre-processed it. By default, ~erbtex~ uses ~pdflatex~.
 - ~--preprocess-only~ :: generate the preprocessed file without invoking TeX.
 - ~--no-clobber~ :: refuse to overwrite any existing preprocessed file.
-- ~--version~ :: print the versions of erbtex, Ruby, and erubis.
+- ~--version~ :: print the versions of erbtex, Ruby, and erubi.
 - ~--help~ :: print a summary of usage.
 
 The first argument that starts with ~\~, and every argument after it, are
@@ -60,8 +60,8 @@ file name, or write them as ~-interaction=nonstopmode~.
 
 ~Erbtex~ reads the input file and executes any ruby code between the
 special delimiters ~{:~ and ~:}~.  This brace-colon form of delimiters
-is less disruptive of LaTeX syntax highlighting than ~erubis~'s default
-delimiters ~<%~ and ~%>~ delimiters, which often get confused by
+is less disruptive of LaTeX syntax highlighting than the usual ERB
+delimiters ~<%~ and ~%>~, which often get confused by
 syntax-enabled editors with TeX and LaTeX comments.
 
 If the opening delimiter is instead ~{:=~, the delimited ruby expression is

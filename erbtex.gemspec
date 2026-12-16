@@ -10,7 +10,7 @@ Gem::Specification.new do |gem|
   gem.homepage = 'https://github.com/ddoherty03/erbtex'
   gem.authors = ['Daniel E. Doherty']
   gem.email = 'ded@ddoherty.net'
-  gem.summary = 'Preprocesses TeX and LaTeX files with erubis for ruby.'
+  gem.summary = 'Preprocesses TeX and LaTeX files with erubi for ruby.'
   gem.description = 'erbtex will act just like pdflatex except that it will
                      process ruby fragments between {: and :} markers,
                      greatly expanding the ability to generate
@@ -22,5 +22,5 @@ Gem::Specification.new do |gem|
 
   gem.required_ruby_version = '>= 3.3'
 
-  gem.add_dependency 'erubis'
+  gem.add_dependency 'erubi', '~> 1.13'
 end

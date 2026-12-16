@@ -10,7 +10,7 @@ module ErbTeX
 
   class OutputExists < StandardError; end
 
-  # Perform the erubis pre-processing and the TeX processing on the input
+  # Perform the erubi pre-processing and the TeX processing on the input
   # file. Return an exit status; preprocessing errors propagate to the caller.
   def self.run(cmd_line)
     return report_version if cmd_line.print_version
@@ -34,7 +34,7 @@ module ErbTeX
   def self.report_version
     puts "erbtex version: #{ErbTeX::VERSION}"
     puts "Ruby version: #{RUBY_VERSION}"
-    puts "erubis version: #{Erubis::VERSION}"
+    puts "erubi version: #{Erubi::VERSION}"
     0
   end
 
@@ -44,7 +44,7 @@ module ErbTeX
       Usage: erbtex [erbtex_options] [tex_prog_args] [file] [\tex_commands]
 
       erbtex_options are:
-        --version           - print the version of the erbtex gem, ruby and erubis
+        --version           - print the version of the erbtex gem, ruby and erubi
         --help              - print this help message
         --no-clobber        - refuse to overwrite any existing preprocessed file
         --preprocess-only   - generate the preprocessed file without invoking TeX
@@ -74,7 +74,7 @@ module ErbTeX
     HELP
   end
 
-  # Run the TeX program on the erubis-processed output file, which is the
+  # Run the TeX program on the erubi-processed output file, which is the
   # input file to the TeX program.  Return the exit status.
   def self.run_tex(cmd, in_dir = nil)
     env = tex_env(in_dir)
@@ -123,29 +123,29 @@ module ErbTeX
     $CHILD_STATUS.exitstatus || (128 + $CHILD_STATUS.termsig)
   end
 
-  # Pre-process the input file with erubis, adding the in_dir to the front of
+  # Pre-process the input file with erubi, adding the in_dir to the front of
   # the ruby load path if its not already in the load path so that requires in
   # the input file can be found if they are in the in_dir.  Return the name of
   # the output file.
   def self.erb_to_tex(in_file, in_dir = nil, no_clobber: false)
-    pattern = template_pattern
+    delimiters = template_pattern
     out_file = ErbTeX.out_file_name(in_file)
     check_output_file(out_file, no_clobber: no_clobber)
 
     warn '================================================================'
-    warn 'Erubis phase of processing ...'
+    warn 'Erubi phase of processing ...'
     # Add input to ruby LOAD_PATH, $:,if its not already there.
     if in_dir && File.exist?(in_dir)
       in_dir = File.expand_path(in_dir)
       $LOAD_PATH.unshift(in_dir) unless $LOAD_PATH.any? { |p| File.expand_path(p) == in_dir }
     end
 
-    warn "  Erubis reading from #{in_file}..."
+    warn "  Erubi reading from #{in_file}..."
     in_contents = File.read(in_file)
     # TODO: recurse through any \input or \include commands
 
-    rendered = Eruby.new(in_contents, pattern: pattern, filename: in_file).result
-    warn "  Erubis writing to #{out_file}..."
+    rendered = render_template(in_contents, delimiters, in_file)
+    warn "  Erubi writing to #{out_file}..."
     # Keep the temporary file beside its destination so rename is atomic.
     Tempfile.create([".#{File.basename(out_file)}-", '.tmp'], File.dirname(out_file)) do |f|
       f.puts(GENERATED_MARKER)

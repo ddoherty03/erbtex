@@ -1,11 +1,11 @@
 # frozen_string_literal: true
 
 require 'shellwords'
-require 'erubis'
+require 'erubi'
 
 require 'erbtex/version'
 require 'erbtex/command_line'
-require 'erbtex/eruby'
+require 'erbtex/template'
 require 'erbtex/runner'
 require 'erbtex/file_names'
 

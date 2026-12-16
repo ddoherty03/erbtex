@@ -13,7 +13,7 @@ PATH
   remote: .
   specs:
     erbtex (0.5.0)
-      erubis
+      erubi (~> 1.13)
 
 GEM
   remote: https://rubygems.org/
@@ -24,7 +24,7 @@ GEM
       irb (~> 1.10)
       reline (>= 0.3.8)
     diff-lcs (1.4.4)
-    erubis (2.7.0)
+    erubi (1.13.1)
     gem_docs (0.4.1)
       rake
       yard (>= 0.9.28)

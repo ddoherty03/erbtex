@@ -34,7 +34,7 @@ module ErbTeX
     candidates.find { |path| File.exist?(path) } || input_file
   end
 
-  # Map the extension of the erbtex input file to the extension of the erubis
+  # Map the extension of the erbtex input file to the extension of the erubi
   # output file in the following order of preference:
   #
   # base.tex.erb -> base.tex

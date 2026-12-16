@@ -110,7 +110,7 @@ describe ErbTeX do
       _, stderr, status = run_erbtex('templates/my document.tex.erb')
 
       expect(status.exitstatus).to eq(1)
-      expect(stderr).to include('Erubis pre-processing failed:', 'templates/my document.tex.erb:3')
+      expect(stderr).to include('Erubi pre-processing failed:', 'templates/my document.tex.erb:3')
     end
 
     it 'identifies the input path and line number in a template runtime backtrace' do
@@ -383,7 +383,7 @@ describe ErbTeX do
       _, stderr, status = invoke_tex('--preprocess-only', '--invoke=faketex', 'file.tex.erb')
 
       expect(status.exitstatus).to eq(1)
-      expect(stderr).to include('Erubis pre-processing failed:', 'file.tex.erb:1')
+      expect(stderr).to include('Erubi pre-processing failed:', 'file.tex.erb:1')
       expect(File.exist?('calls.jsonl')).to be(false)
       expect(File.exist?('file.tex')).to be(false)
     end
@@ -462,21 +462,8 @@ describe ErbTeX do
     expect(stdout).to eq(<<~VERSIONS)
       erbtex version: #{ErbTeX::VERSION}
       Ruby version: #{RUBY_VERSION}
-      erubis version: #{Erubis::VERSION}
+      erubi version: #{Erubi::VERSION}
     VERSIONS
     expect(stderr).to eq('')
-  end
-
-  it 'prints version information without an erubis executable on the PATH' do
-    # Under Bundler the gemspec runs git, so the PATH holds only git.
-    path_dirs = ENV.fetch('PATH').split(File::PATH_SEPARATOR)
-    git = path_dirs.map { |dir| File.join(dir, 'git') }.find { |path| File.executable?(path) }
-    Dir.mktmpdir('erbtex-path') do |bin|
-      File.symlink(git, File.join(bin, 'git'))
-      stdout, stderr, status = run_erbtex('--version', env: { 'PATH' => bin })
-
-      expect(status.exitstatus).to eq(0), stderr
-      expect(stdout).to include("erubis version: #{Erubis::VERSION}\n")
-    end
   end
 end

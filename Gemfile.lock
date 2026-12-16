@@ -49,9 +49,9 @@ GEM
     fat_core (5.4.0)
       activesupport
       damerau-levenshtein
-    gem_docs (0.3.1)
+    gem_docs (0.4.1)
       rake
-      yard
+      yard (>= 0.9.28)
     i18n (1.15.2)
       concurrent-ruby (~> 1.0)
     io-console (0.7.2)
@@ -137,7 +137,7 @@ GEM
       unicode-emoji (~> 4.3)
     unicode-emoji (4.3.0)
     uri (1.1.2)
-    yard (0.9.26)
+    yard (0.9.45)
 
 PLATFORMS
   ruby
@@ -146,7 +146,7 @@ DEPENDENCIES
   bundler
   debug
   erbtex!
-  gem_docs (~> 0.3.1)
+  gem_docs (~> 0.4.1)
   minitest
   pry
   pry-byebug

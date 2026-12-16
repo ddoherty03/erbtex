@@ -32,6 +32,15 @@
   class-level ~DMS.precision=~ setting, correct angle arithmetic, and no
   longer patches ~Integer~, which had broken ~Integer#times~.
 
+*** Documentation
+- ~--help~ and the README describe the command line as erbtex parses it:
+  only arguments starting with ~\~ begin the TeX commands (~&format~ is
+  passed through like other options), how the input file is chosen, and
+  that TeX options taking a separate value belong before the file name.
+  The README lists all of erbtex's options.
+- ~--help~ and the README document ~ERBTEX_PATTERN~ for choosing other
+  delimiters.
+
 ** 0.5.0
 *** Added
 - ~--preprocess-only~ generates the preprocessed file without invoking TeX.

@@ -34,11 +34,29 @@ Install ~erbtex~ with:
 #+END_SRC
 
 * Usage
-After the gem is installed, ~erbtex~ is placed in your PATH. ~erbtex~
-recognizes only one command-line option, ~--invoke=<tex_program>~, which
-specifies what TeX variant will process the TeX file after erubis has
-pre-proceesed the input file.  By default, ~erbtex~ uses ~pdflatex~ if no
---invoke option is given.
+After the gem is installed, ~erbtex~ is placed in your PATH. Run it as
+
+#+BEGIN_SRC sh
+  erbtex [erbtex_options] [tex_program_args] [file] [\tex_commands]
+#+END_SRC
+
+~erbtex~ recognizes these options of its own:
+
+- ~--invoke=<tex_program>~ :: the TeX program that processes the file after
+  erubis has pre-processed it. By default, ~erbtex~ uses ~pdflatex~.
+- ~--preprocess-only~ :: generate the preprocessed file without invoking TeX.
+- ~--no-clobber~ :: refuse to overwrite any existing preprocessed file.
+- ~--version~ :: print the versions of erbtex, Ruby, and erubis.
+- ~--help~ :: print a summary of usage.
+
+The first argument that starts with ~\~, and every argument after it, are
+TeX commands, passed to the TeX program unchanged after the file name.
+Of the arguments before that, the last is the input file unless it starts
+with ~-~ or ~&~. If the file is given without a ~.tex.erb~, ~.tex~, or
+~.erb~ extension, ~erbtex~ tries adding each in turn. All other arguments,
+including ~&format~, are passed to the TeX program unchanged. Put options
+that take a separate value, such as ~-interaction nonstopmode~, before the
+file name, or write them as ~-interaction=nonstopmode~.
 
 ~Erbtex~ reads the input file and executes any ruby code between the
 special delimiters ~{:~ and ~:}~.  This brace-colon form of delimiters
@@ -63,7 +81,10 @@ fragments according to Ruby's usual scoping rules. The result is that you can
 use the ruby programming language to greatly increase the computational
 capabilities of a normal TeX or LaTeX.
 
-You can get the version with the --version flag and help with --help.
+To use other delimiters, set the ~ERBTEX_PATTERN~ environment variable to the
+opening and closing delimiters separated by a space, for example
+~ERBTEX_PATTERN='<% %>'~. Erubis uses them in a regular expression, so escape
+any regular-expression characters, as in ~ERBTEX_PATTERN='\(\( \)\)'~.
 
 To generate the preprocessed file without invoking TeX, use
 ~erbtex --preprocess-only roots.tex~. This writes ~roots.etx~ and exits;

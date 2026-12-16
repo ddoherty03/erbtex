@@ -40,8 +40,8 @@ module ErbTeX
 
   # Display the help for erbtex.
   def self.report_help
-    puts <<~HELP
-      Usage: erbtex [erbtex_options] [tex_prog_args] [file]
+    puts <<~'HELP'
+      Usage: erbtex [erbtex_options] [tex_prog_args] [file] [\tex_commands]
 
       erbtex_options are:
         --version           - print the version of the erbtex gem, ruby and erubis
@@ -52,15 +52,26 @@ module ErbTeX
         --invoke=<tex_prog> - after pre-processing, invoke <tex_prog> on the
                               resulting file, tex_prog is pdflatex by default
 
-      All other arguments, except possibly the last, are passed unaltered to
-      the tex_prog for interpretation.  If any of these arguments starts with a
-      '\\' or '&', then all remaining arguments are passed to tex-prog for
-      interpretation, even the final argument.
+      The first argument that starts with '\' and every argument after it are
+      TeX commands, passed to tex_prog unchanged after the file name.  erbtex
+      options among them are not recognized.
 
-      The last argument is taken as the input file name unless it  or any earlier
-      argument starts with a '\\' or '&', in which case it is also passed along
-      as an argument to the tex-prog.
+      Of the arguments before that, the last is the input file unless it
+      starts with '-' or '&'.  If the file is given without .tex.erb, .tex, or
+      .erb, erbtex tries adding each in turn.  The output goes in the current
+      directory: file.tex.erb and file.erb produce file.tex, and file.tex
+      produces file.etx.  Put tex_prog options that take a separate value,
+      such as '-interaction nonstopmode', before the file name, or write them
+      as '-interaction=nonstopmode'.
 
+      All other arguments, including '&format', are passed to tex_prog
+      unchanged.
+
+      Ruby code goes between '{:' and ':}', or '{:=' and ':}' to insert its
+      value.  To use other delimiters, set ERBTEX_PATTERN to the opening and
+      closing delimiters separated by a space, as in ERBTEX_PATTERN='<% %>'.
+      They are used in a regular expression, so escape any regular expression
+      characters, as in ERBTEX_PATTERN='\(\( \)\)'.
     HELP
   end
 

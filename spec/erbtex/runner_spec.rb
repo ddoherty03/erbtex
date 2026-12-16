@@ -384,6 +384,7 @@ describe ErbTeX do
 
     expect(status.exitstatus).to eq(0), stderr
     expect(stdout).to include('Usage: erbtex', '--preprocess-only', '--no-clobber', 'without invoking TeX')
+    expect(stdout).to include('ERBTEX_PATTERN', "including '&format', are passed to tex_prog")
     expect(stderr).to eq('')
   end
 

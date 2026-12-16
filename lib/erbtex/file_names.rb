@@ -22,28 +22,16 @@ module ErbTeX
   end
 
   # Return the name of the input file based on the name given in the command
-  # line. Try to add the right extension for the input file if none is given.
+  # line.  Unless the name already ends with one of INPUT_EXTENSIONS, try
+  # adding each of them in turn, as TeX tries adding .tex, so that both
+  # 'report' and 'report.2024' find a matching .tex.erb, .tex, or .erb file.
+  # If none exists, return the name exactly as given.
   def self.expand_input_file(input_file)
     return '' if input_file.nil? || input_file.strip.empty?
+    return input_file if INPUT_EXTENSIONS.include?(parse_file_name(input_file)[:ext])
 
-    fn = ErbTeX.parse_file_name(input_file)
-    input_dir = fn[:dir]
-    input_base = fn[:base]
-    input_ext = fn[:ext]
-    if input_ext.nil?
-      path = "#{input_dir}#{input_base}"
-      if File.exist?("#{path}.tex.erb")
-        "#{path}.tex.erb"
-      elsif File.exist?("#{path}.tex")
-        "#{path}.tex"
-      elsif File.exist?("#{path}.erb")
-        "#{path}.erb"
-      else
-        input_base
-      end
-    else
-      input_file
-    end
+    candidates = INPUT_EXTENSIONS.map { |ext| "#{input_file}#{ext}" }
+    candidates.find { |path| File.exist?(path) } || input_file
   end
 
   # Map the extension of the erbtex input file to the extension of the erubis

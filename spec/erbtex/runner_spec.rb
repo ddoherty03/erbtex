@@ -274,6 +274,14 @@ describe ErbTeX do
       expect(File.exist?('calls.jsonl')).to be(false)
     end
 
+    it 'names the missing file, including its directory, when no input matches' do
+      Dir.mkdir('sub')
+      _, stderr, status = invoke_tex('--preprocess-only', 'sub/missing')
+
+      expect(status.exitstatus).to eq(1)
+      expect(stderr).to include('Error:', 'sub/missing')
+    end
+
     it 'keeps dots in the base name when naming the output' do
       File.rename('file.tex.erb', 'report.2024.tex.erb')
       File.write('chapter-1.2.tex', 'chapter')

@@ -50,6 +50,32 @@ module ErbTeX
       expect(ErbTeX.expand_input_file('tmp/junk.arb'))
         .to eq('tmp/junk.arb')
     end
+
+    it 'keeps the directory when no matching file exists' do
+      expect(ErbTeX.expand_input_file('tmp/missing')).to eq('tmp/missing')
+    end
+
+    it 'keeps the directory for an existing file with no extension' do
+      FileUtils.touch('tmp/junk')
+      expect(ErbTeX.expand_input_file('tmp/junk')).to eq('tmp/junk')
+    end
+
+    it 'prefers .tex.erb, then .tex, then .erb' do
+      FileUtils.touch(%w[tmp/junk.tex.erb tmp/junk.tex tmp/junk.erb])
+      expect(ErbTeX.expand_input_file('tmp/junk')).to eq('tmp/junk.tex.erb')
+      FileUtils.rm('tmp/junk.tex.erb')
+      expect(ErbTeX.expand_input_file('tmp/junk')).to eq('tmp/junk.tex')
+    end
+
+    it 'adds an extension to a name whose base contains dots' do
+      FileUtils.touch('tmp/report.2024.tex.erb')
+      expect(ErbTeX.expand_input_file('tmp/report.2024')).to eq('tmp/report.2024.tex.erb')
+    end
+
+    it 'does not add an extension to a name that already has an input extension' do
+      FileUtils.touch(%w[tmp/junk.tex tmp/junk.tex.erb])
+      expect(ErbTeX.expand_input_file('tmp/junk.tex')).to eq('tmp/junk.tex')
+    end
   end
 end
 

@@ -20,6 +20,11 @@
 - Output file names keep dots in the input's base name:
   ~report.2024.tex.erb~ now produces ~report.2024.tex~ instead of
   ~report.tex~, and ~chapter-1.2.tex~ produces ~chapter-1.2.etx~.
+- An input name with no matching file keeps its directory, so
+  ~erbtex sub/missing~ reports ~sub/missing~ rather than ~missing~, and an
+  existing file named without an extension is found in its directory.
+- Extensions are also tried on names whose base contains dots:
+  ~erbtex report.2024~ finds ~report.2024.tex.erb~.
 - The ~TrigTable2~ example builds again. Its ~DMS~ helper class has a
   class-level ~DMS.precision=~ setting, correct angle arithmetic, and no
   longer patches ~Integer~, which had broken ~Integer#times~.

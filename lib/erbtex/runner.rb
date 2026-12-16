@@ -131,19 +131,12 @@ module ErbTeX
     warn 'Erubis phase of processing ...'
     # Add input to ruby LOAD_PATH, $:,if its not already there.
     if in_dir && File.exist?(in_dir)
-      in_dir = File.absolute_path(File.expand_path(in_dir))
-      unless $LOAD_PATH
-               .any? { |p| in_dir == File.absolute_path(File.expand_path(p)) }
-        $LOAD_PATH.unshift(in_dir)
-      end
+      in_dir = File.expand_path(in_dir)
+      $LOAD_PATH.unshift(in_dir) unless $LOAD_PATH.any? { |p| File.expand_path(p) == in_dir }
     end
 
-    # Read the input
     warn "  Erubis reading from #{in_file}..."
-    in_contents = nil
-    File.open(in_file) do |f|
-      in_contents = f.read
-    end
+    in_contents = File.read(in_file)
     # TODO: recurse through any \input or \include commands
 
     pat = ENV['ERBTEX_PATTERN'] || '{: :}'
